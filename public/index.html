@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unicode 检索</title>
+<meta name="description" content="输入字符、编码或名称，查看任意 Unicode 字符的完整信息。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b5bd6'/%3E%3Ctext x='32' y='43' font-size='28' text-anchor='middle' fill='white' font-family='monospace'%3EU%2B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+  <span class="blob blob-c"></span>
+</div>
+
+<button class="account-btn" id="account-btn" type="button">登录</button>
+
+<header class="header">
+  <div class="brand">
+    <span class="brand-mark">U+</span>
+    <span class="brand-text">
+      <strong>Unicode 检索</strong>
+      <em>输入字符、编码或名称，看看这个字的全部模样</em>
+    </span>
+  </div>
+</header>
+
+<main class="main">
+  <section class="page page-search" id="page-search">
+    <form class="search" id="search-form" role="search" autocomplete="off">
+      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.2-3.2"></path>
+      </svg>
+      <div class="q-wrap">
+        <input id="q" name="q" type="text" placeholder="输入字符、U+4E00、0x4E00 或名称，如 snowman"
+               spellcheck="false" autocomplete="off" autocapitalize="off">
+        <div class="search-tokens" id="search-tokens"></div>
+      </div>
+      <button class="search-btn" type="submit">
+        查找
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="m13 6 6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+
+    <div class="filters" id="filters" aria-label="筛选">
+      <span class="filters-label">筛选</span>
+      <button class="filter" type="button" data-filter="emoji"><span class="filter-ico">😀</span>Emoji</button>
+      <button class="filter" type="button" data-filter="han"><span class="filter-ico">汉</span>汉字</button>
+      <button class="filter" type="button" data-filter="symbol"><span class="filter-ico">Ω</span>符号</button>
+      <button class="filter" type="button" data-filter="letter"><span class="filter-ico">A</span>字母</button>
+      <button class="filter" type="button" data-filter="digit"><span class="filter-ico">7</span>数字</button>
+      <button class="filter" type="button" data-filter="punctuation"><span class="filter-ico">、</span>标点</button>
+      <button class="filter" type="button" data-filter="kana"><span class="filter-ico">あ</span>假名</button>
+      <button class="filter" type="button" data-filter="hangul"><span class="filter-ico">한</span>韩语</button>
+      <button class="filter" type="button" data-filter="thai"><span class="filter-ico">ก</span>泰语</button>
+      <button class="filter" type="button" data-filter="wide"><span class="filter-ico">Ａ</span>全角</button>
+      <span class="filters-hint">左键包含 · 右键排除</span>
+    </div>
+
+    <div class="chips" id="chips" aria-label="示例">
+      <span class="chips-label">试试</span>
+      <button class="chip" type="button" data-q="中">中</button>
+      <button class="chip" type="button" data-q="江">江</button>
+      <button class="chip" type="button" data-q="彳">彳</button>
+      <button class="chip" type="button" data-q="🎉">🎉</button>
+      <button class="chip" type="button" data-q="U+1F600">U+1F600</button>
+      <button class="chip" type="button" data-q="snowman">snowman</button>
+      <button class="chip" type="button" data-q="heart">heart</button>
+    </div>
+
+    <section class="stage" id="stage" aria-live="polite"></section>
+
+    <footer class="footer">
+      数据来自 Python <code>unicodedata</code> · Unicode 15.0
+    </footer>
+  </section>
+
+  <section class="page page-history" id="page-history" hidden>
+    <div class="history-head">
+      <div>
+        <h2>搜索历史</h2>
+        <p class="history-sub" id="history-sub">只保存在这台设备上</p>
+      </div>
+      <button class="history-clear" id="history-clear" type="button">清空</button>
+    </div>
+    <div class="history-list" id="history-list"></div>
+  </section>
+
+  <section class="page page-profile" id="page-profile" hidden>
+    <div class="profile-card" id="profile-card"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="页面切换">
+  <button class="tab active" type="button" data-tab="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-3.2-3.2"></path>
+    </svg>
+    <span>搜索</span>
+  </button>
+  <button class="tab" type="button" data-tab="history">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M12 7.5V12l3 2"></path>
+    </svg>
+    <span>历史</span>
+  </button>
+  <button class="tab" type="button" data-tab="profile">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8.5" r="3.5"></circle>
+      <path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"></path>
+    </svg>
+    <span>我的</span>
+  </button>
+</nav>
+
+<button class="ai-fab" id="ai-fab" type="button" aria-label="打开 AI 帮搜">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 17l-1.9-5.3L5 9.8l5.1-1.9L12 3z"></path>
+    <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"></path>
+  </svg>
+  <span>AI 帮搜</span>
+</button>
+
+<div class="ai-window" id="ai-mask" hidden>
+  <div class="ai-card" role="dialog" aria-modal="false" aria-labelledby="ai-title">
+    <div class="ai-head">
+      <div class="ai-brand">
+        <span class="ai-orb">✦</span>
+        <div>
+          <h2 id="ai-title">AI 帮搜</h2>
+          <p>描述你想要的字符，我来直接帮你搜索</p>
+        </div>
+      </div>
+      <button class="modal-close" id="ai-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="ai-log" id="ai-log" aria-live="polite"></div>
+    <div class="ai-suggests" id="ai-suggests">
+      <button class="ai-suggest" type="button" data-ai="帮我搜索泰语字母">泰语字母</button>
+      <button class="ai-suggest" type="button" data-ai="帮我搜索一些幽灵汉字">幽灵汉字</button>
+      <button class="ai-suggest" type="button" data-ai="帮我找biangbiang面的biang">biang 面的 biang</button>
+      <button class="ai-suggest" type="button" data-ai="找个表示下雨的 emoji">下雨的 emoji</button>
+    </div>
+    <form class="ai-form" id="ai-form" autocomplete="off">
+      <input id="ai-input" type="text" placeholder="比如：找个表示下雨的 emoji" autocomplete="off">
+      <button class="ai-send" type="submit">发送</button>
+    </form>
+    <p class="ai-foot" id="ai-foot">AI 会直接操作搜索框和筛选，把结果留在页面上</p>
+  </div>
+</div>
+
+<div class="modal-mask" id="auth-mask" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <button class="modal-close" id="auth-close" type="button" aria-label="关闭">✕</button>
+    <h2 id="auth-title">登录</h2>
+    <p class="auth-sub">登录后，搜索历史会保存到云端，换设备也能看到</p>
+    <div class="auth-tabs" id="auth-tabs">
+      <button class="auth-tab active" type="button" data-mode="login">登录</button>
+      <button class="auth-tab" type="button" data-mode="register">注册</button>
+    </div>
+    <form id="auth-form">
+      <label class="auth-field">用户名
+        <input id="auth-user" maxlength="20" autocomplete="username" placeholder="3-20 位字母、数字、下划线或汉字">
+      </label>
+      <label class="auth-field">密码
+        <input id="auth-pass" type="password" maxlength="72" autocomplete="current-password" placeholder="至少 6 位">
+      </label>
+      <label class="auth-field" id="auth-pass2-wrap" hidden>确认密码
+        <input id="auth-pass2" type="password" maxlength="72" autocomplete="new-password" placeholder="再输入一次密码">
+      </label>
+      <p class="auth-error" id="auth-error"></p>
+      <button class="auth-submit" type="submit" id="auth-submit">登录</button>
+    </form>
+    <div class="auth-account" id="auth-account" hidden>
+      <p>已登录：<strong id="auth-username"></strong></p>
+      <button class="auth-logout" id="auth-logout" type="button">退出登录</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="dev-mask" hidden>
+  <div class="auth-card dev-card" role="dialog" aria-modal="true" aria-labelledby="dev-title">
+    <button class="modal-close" id="dev-close" type="button" aria-label="关闭">✕</button>
+    <div id="dev-gate">
+      <h2 id="dev-title">开发者模式</h2>
+      <p class="auth-sub">输入开发者密码后，可以备份或恢复账号信息</p>
+      <form id="dev-form">
+        <label class="auth-field">密码
+          <input id="dev-pass" type="password" autocomplete="off" placeholder="开发者密码">
+        </label>
+        <p class="auth-error" id="dev-error"></p>
+        <button class="auth-submit" type="submit">进入</button>
+      </form>
+    </div>
+    <div id="dev-panel" hidden>
+      <h2>开发者选项</h2>
+      <p class="auth-sub">导出的文件包含账号密码哈希，请妥善保管；导入后账号和历史会恢复到当前数据库。</p>
+      <div class="dev-actions">
+        <button class="dev-action" id="dev-export" type="button">下载账号信息</button>
+        <button class="dev-action" id="dev-import" type="button">导入账号信息</button>
+      </div>
+      <p class="dev-note" id="dev-note"></p>
+      <input type="file" id="dev-file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

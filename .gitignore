@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/app.db
+data/app.db-*
+data/_*.html
+.uploads/
+.render_key
+.github_token
+.ai_key
+download_notify.vbs

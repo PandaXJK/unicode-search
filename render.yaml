@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: unicode-search
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # 免费实例的磁盘是临时的，重启/重新部署后账号与历史会丢失。
+      # 如需持久化：挂载磁盘（付费）后把 DB_PATH 指到磁盘目录，例如 /var/data/app.db
+      # disk:
+      #   name: data
+      #   mountPath: /var/data
+      #   sizeGB: 1
